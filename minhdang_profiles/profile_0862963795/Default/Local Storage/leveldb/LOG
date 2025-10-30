@@ -1,0 +1,4 @@
+2025/10/27-23:08:54.851 153c Creating DB C:\trochoi\minhdang_profiles\profile_0862963795\Default\Local Storage\leveldb since it was missing.
+2025/10/27-23:08:54.860 153c Reusing MANIFEST C:\trochoi\minhdang_profiles\profile_0862963795\Default\Local Storage\leveldb/MANIFEST-000001
+2025/10/27-23:09:02.219 64c Level-0 table #5: started
+2025/10/27-23:09:02.226 64c Level-0 table #5: 98594 bytes OK

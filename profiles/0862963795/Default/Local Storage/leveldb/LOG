@@ -1,0 +1,4 @@
+2025/10/27-23:05:00.838 2e74 Creating DB C:\trochoi\profiles\0862963795\Default\Local Storage\leveldb since it was missing.
+2025/10/27-23:05:00.848 2e74 Reusing MANIFEST C:\trochoi\profiles\0862963795\Default\Local Storage\leveldb/MANIFEST-000001
+2025/10/27-23:06:05.056 c9c Level-0 table #5: started
+2025/10/27-23:06:05.064 c9c Level-0 table #5: 177463 bytes OK

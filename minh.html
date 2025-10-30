@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Máy Bay</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      background-color: #000;
+    }
+
+    .baoquanh {
+      background-image: url(hinh-nen-vu-tru-1.jpg);
+      height: 100vh;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .khoi {
+      background-image: url(mx.jpg);
+      background-size: cover;
+      background-position: center;
+      width: 100px;
+      height: 100px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      border-radius: 50%;
+    }
+
+    .long {
+      width: 100px;
+      animation: maybaydi 2s linear forwards;
+      position: absolute;
+    }
+
+    @keyframes maybaydi {
+      0% {
+        transform: translateY(0) rotate(180deg);
+      }
+      100% {
+        transform: translateY(110vh) rotate(180deg);
+      }
+    }
+
+    /* --- Điểm số đẹp hơn --- */
+    #point {
+      font-size: 28px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px 20px;
+      border-radius: 12px;
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-weight: 600;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(4px);
+      z-index: 3;
+    }
+
+    .dan {
+      width: 50px;
+      position: absolute;
+      z-index: 1;
+      animation: bandan 1s linear forwards;
+      bottom: 0;
+    }
+
+    @keyframes bandan {
+      0% {
+        transform: translateY(0) rotate(0deg);
+      }
+      100% {
+        transform: translateY(-100vh) rotate(3600deg);
+      }
+    }
+
+    .smoke {
+      width: 100px;
+      position: absolute;
+      z-index: 1;
+    }
+
+    /* --- Màn hình Game Over đẹp hơn --- */
+    .over {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 10;
+      color: white;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .over h1 {
+      font-size: 60px;
+      margin-bottom: 20px;
+      text-shadow: 0 0 20px #ff00ff;
+    }
+
+    .over button {
+      padding: 15px 40px;
+      font-size: 22px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff00cc, #3333ff);
+      color: white;
+      transition: 0.3s;
+      box-shadow: 0 0 20px rgba(255, 0, 255, 0.4);
+    }
+
+    .over button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 25px rgba(255, 0, 255, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <div class="baoquanh" id="baoquanh">
+    <div class="khoi" id="minh"></div>
+    <div id="longdepzai1"></div>
+    <div id="point">💥 Điểm: 0</div>
+
+    <div class="over" id="over">
+      <h1>GAME OVER</h1>
+      <button onclick="restart()">Chơi lại 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    let a = document.getElementById("minh");
+    let baoquanh = document.getElementById("baoquanh");
+    let x = baoquanh.clientWidth / 2 - a.clientWidth / 2;
+    let y = baoquanh.clientHeight - a.clientHeight;
+    let step = 10;
+
+    let boxW = 100, boxH = 100;
+    let minhX = window.innerWidth - boxW;
+    let minhY = window.innerHeight - boxH;
+
+    let keys = {};
+    let gameOver = false;
+    let giunut = null;
+    let point = 0;
+    let stargame = true;
+    const jetlist = ["jet1.png", "jet2.png", "jet3.png"];
+
+    document.addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+      if (e.code === "Space" && giunut === null) {
+        dan();
+        giunut = setInterval(dan, 300);
+      }
+    });
+
+    document.addEventListener("keyup", (e) => {
+      keys[e.code] = false;
+      if (e.code === "Space") {
+        clearInterval(giunut);
+        giunut = null;
+      }
+    });
+
+    function move() {
+      if (!stargame) return;
+
+      if (keys["ArrowUp"] && y - step >= 0) y -= step;
+      if (keys["ArrowDown"] && y + step <= minhY) y += step;
+      if (keys["ArrowLeft"] && x - step >= 0) x -= step;
+      if (keys["ArrowRight"] && x + step <= minhX) x += step;
+
+      a.style.transform = `translate(${x}px, ${y}px)`;
+      checkCollision();
+      requestAnimationFrame(move);
+    }
+    move();
+
+    function longdepzai() {
+      if (stargame) {
+        const jetjet = document.createElement("img");
+        jetjet.src = jetlist[Math.floor(Math.random() * 3)];
+        jetjet.classList.add("long");
+        jetjet.style.left = Math.random() * 90 + "vw";
+        document.getElementById("longdepzai1").appendChild(jetjet);
+        jetjet.addEventListener("animationend", () => jetjet.remove());
+      }
+    }
+    setInterval(longdepzai, 700);
+
+    function checkCollision() {
+      const player = a.getBoundingClientRect();
+      const jets = document.querySelectorAll(".long");
+
+      jets.forEach(jet => {
+        const rect = jet.getBoundingClientRect();
+        if (
+          player.left < rect.right &&
+          player.right > rect.left &&
+          player.top < rect.bottom &&
+          player.bottom > rect.top
+        ) {
+          stargame = false;
+          document.getElementById("over").style.display = "flex";
+        }
+
+        const bullets = document.querySelectorAll(".dan");
+        bullets.forEach(bullet => {
+          const bulletRect = bullet.getBoundingClientRect();
+          if (
+            bulletRect.left < rect.right &&
+            bulletRect.right > rect.left &&
+            bulletRect.top < rect.bottom &&
+            bulletRect.bottom > rect.top
+          ) {
+            jet.remove();
+            bullet.remove();
+            point += 1;
+            document.getElementById("point").innerHTML = "💥 Điểm: " + point;
+
+            const smoke = document.createElement("img");
+            smoke.src = "khoi.gif";
+            smoke.classList.add("smoke");
+            smoke.style.left = rect.left + 25 + "px";
+            smoke.style.top = rect.top + 25 + "px";
+            baoquanh.appendChild(smoke);
+            setTimeout(() => smoke.remove(), 500);
+          }
+        });
+      });
+    }
+
+    function restart() {
+      stargame = true;
+      document.getElementById("over").style.display = "none";
+      point = 0;
+      document.getElementById("point").innerHTML = "💥 Điểm: 0";
+      document.getElementById("longdepzai1").innerHTML = "";
+      move();
+    }
+
+    function dan() {
+      const bullet = document.createElement("img");
+      const vitri = a.getBoundingClientRect();
+      bullet.src = "dep.png";
+      bullet.classList.add("dan");
+      bullet.style.left = vitri.left + 25 + "px";
+      bullet.style.top = vitri.top - 20 + "px";
+      baoquanh.appendChild(bullet);
+      bullet.addEventListener("animationend", () => bullet.remove());
+    }
+  </script>
+</body>
+</html>
